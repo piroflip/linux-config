@@ -77,6 +77,8 @@
           (simple-service 'useful-env-vars-service
                           home-environment-variables-service-type
                           `(("LESSHISTFILE" . "$XDG_CACHE_HOME/.lesshst")
+                            ("MPLAYER_HOME" . "$XDG_CONFIG_HOME/mplayer")
+                            ("XAUTHORITY" . "$XDG_RUNTIME_DIR/Xauthority")
                             ("TERM" . "xterm-256color")
                             ("EDITOR" . "nvim")))
           (simple-service 'sway-config

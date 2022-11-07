@@ -18,25 +18,25 @@
   networking
   sddm
   xorg
+  dns
   pm)
 (use-package-modules certs gnome)
 
 (define %substitute-urls
-  '("http://ci.guix.trop.in"
-    "https://bordeaux.guix.gnu.org"
+  '("https://bordeaux.guix.gnu.org"
     "https://substitutes.nonguix.org"))
 
 (define %powertop-service
   (simple-service 'powertop activation-service-type
                   #~(zero? (system* #$(file-append powertop "/sbin/powertop")
-                                    "--auto-tune &>/dev/null"))))
+                                    "--auto-tune"))))
 (operating-system
   (kernel linux)
   (kernel-arguments (append
-                     (list "quiet"
-                           "loglevel=0"
-                           "modprobe.blacklist=btusb")
-                     %default-kernel-arguments))
+                      (list "quiet"
+                            "loglevel=0"
+                            "modprobe.blacklist=btusb")
+                      %default-kernel-arguments))
   (host-name "attarax")
   (timezone "Europe/Moscow")
   (locale "en_US.UTF-8")
@@ -65,12 +65,13 @@
                          (type "tmpfs")
                          (check? #f))
                        %base-file-systems))
+
   (users (cons (user-account
                  (name "piroflip")
                  (comment "Alexander")
                  (group "users")
                  (shell (file-append fish "/bin/fish"))
-                 (supplementary-groups '("wheel" "netdev"
+                 (supplementary-groups '("wheel" "netdev" "kvm"
                                          "audio" "video")))
                %base-user-accounts))
 
@@ -112,14 +113,26 @@
               (service sddm-service-type
                        (sddm-configuration
                          (display-server "wayland"))) 
-              %powertop-service
+              (service dnsmasq-service-type
+                       (dnsmasq-configuration
+                         (no-resolv? #t)
+                         (query-servers-in-order? #t)
+                         (servers '("192.168.0.1" "1.1.1.1"))))
+              ;; %powertop-service
               (modify-services 
                 (remove (lambda (service)
                           (member (service-kind service)
                                   (list modem-manager-service-type
                                         gdm-service-type)))
                         %desktop-services)
+                (network-manager-service-type config =>
+                                              (network-manager-configuration
+                                                (inherit config)
+                                                (dns "dnsmasq")))
                 (guix-service-type
                   config => (guix-configuration
                               (inherit config)
-                              (substitute-urls %substitute-urls)))))))
+                              (substitute-urls %substitute-urls)
+                              (authorized-keys
+                                (append (list (local-file "./signing-key.pub"))
+                                        %default-authorized-guix-keys))))))))
