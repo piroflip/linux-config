@@ -10,7 +10,7 @@ set $down j
 set $up k
 set $right l
 # Your preferred terminal emulator
-set $term footclient
+set $term alacritty
 # Your preferred application launcher
 # Note: pass the final command to swaymsg so that the resulting window can be opened
 # on the original workspace that the command was run on.
@@ -22,7 +22,8 @@ font pango:Terminus Regular 12
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /gnu/store/cg5y58k8069z4v1ik9bdr746549ycjyg-sway-1.6.1/share/backgrounds/sway/)
-output * bg ~/guix-config/config/wallpaper/0001.svg fill
+# output * bg ~/personal/guix-config/config/wallpaper/0001.svg fill
+output * bg ~/personal/guix-config/config/wallpaper/z.jpg fill
 #
 # Example configuration:
 #
@@ -34,10 +35,10 @@ output * bg ~/guix-config/config/wallpaper/0001.svg fill
 #
 # Example configuration:
 #
-# exec swayidle -w \
-#          timeout 300 'swaylock -f -c 000000' \
-#          timeout 600 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
-#          before-sleep 'swaylock -f -c 000000'
+exec swayidle -w \
+         timeout 300 'swaylock -f -c 000000' \
+         timeout 600 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
+         before-sleep 'swaylock -f -c 000000'
 #
 # This will lock your screen after 300 seconds of inactivity, then turn off
 # your displays after another 300 seconds, and turn your screens back on when
@@ -188,14 +189,40 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
+#
+# Screen capture
+#
+set $screenshot 1 selected, 2 whole, 3 selected clipboard, 4 whole clipboard, 5 swappy
+mode "$screenshot" {
+    bindsym 1 exec 'grim -g "$(slurp)" ~/ps_$(date +"%Y%m%d%H%M%S").png', mode "default"
+    bindsym 2 exec 'grim ~/ps_$(date +"%Y%m%d%H%M%S").png', mode "default"
+    bindsym 3 exec 'grim -g "$(slurp)" - | wl-copy', mode "default"
+    bindsym 4 exec 'grim - | wl-copy', mode "default"
+    bindsym 5 exec 'grim -g "$(slurp)" - | swappy -f -', mode "default"
+
+# back to normal: Enter or Escape
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+Print mode "default"
+}
+
+bindsym $mod+Print mode "$screenshot"
 # bindsym $mod+r mode "resize"
 
 # Network manager
-bindsym $mod+n exec $term --app-id=launcher-nmtui -e nmtui-connect
+bindsym $mod+n exec foot --app-id=launcher-nmtui -e nmtui-connect
+
+# webbrowser
+bindsym $mod+g exec firefox
+
+# telegram
+bindsym $mod+t exec telegram-desktop
 
 # Brightness
-bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set $(brightnessctl get | awk '{ print int(($1 + .72) * 1.4)}')
-bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set $(brightnessctl get | awk '{ print int($1 / 1.4)}')
+# bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set $(brightnessctl get | awk '{ print int(($1 + .72) * 1.4)}')
+# bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set $(brightnessctl get | awk '{ print int($1 / 1.4)}')
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 10%-
 
 bindsym XF86AudioRaiseVolume exec --no-startup-id amixer -q -c 0 set Master playback 1dB- 
 bindsym XF86AudioLowerVolume exec --no-startup-id amixer -q -c 0 set Master playback 1dB+
@@ -203,7 +230,7 @@ bindsym XF86AudioMute exec --no-startup-id amixer set Master 100%-
 
 bindsym $mod+f11 exec --no-startup-id amixer sset Master 2%-,2%- 
 bindsym $mod+f12 exec --no-startup-id amixer sset Master 2%+,2%+
-bindsym $mod+f10 exec --no-startup-id amixer sset Master 100%- 
+bindsym $mod+f10 exec --no-startup-id amixer -D pulse set Master toggle
 
 # Screenshot
 bindsym --release $mod+Print exec grim - | swappy -f -
@@ -211,6 +238,8 @@ bindsym --release $mod+Shift+Print exec grim -g "$(slurp)" - | swappy -f -
 
 # Hide/unhide waybar
 bindsym $mod+Shift+s exec killall -SIGUSR1 waybar
+
+bindsym $mod+Shift+v exec "~/.config/waybar/scripts/toggle_vpn.sh"
 
 seat seat0 hide_cursor when-typing enable
 seat seat0 hide_cursor 20000
@@ -225,13 +254,17 @@ bar {
 }
 
 for_window [app_id="^launcher-nmtui$"] floating enable, sticky enable, resize set 40 ppt 75 ppt, border pixel 0
+for_window [title="Firefox - Sharing Indicator"] kill
+for_window [title="Mozilla Firefox Private Browsing"] move workspace 6
 
 default_border pixel 1
 default_floating_border pixel 1
 hide_edge_borders smart
 
 # Startup applications
-exec --no-startup-id foot --server
+# exec --no-startup-id foot --server
+#
+exec --no-startup-id wlsunset -l 55.7 -L 37.6
 
 for_window [class="^.*"] border pixel 2
 

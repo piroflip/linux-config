@@ -6,6 +6,7 @@
 //
 // =============================================================================
 
+
 {
     // -------------------------------------------------------------------------
     // Global configuration
@@ -14,6 +15,8 @@
     "layer": "bottom",
 
     "position": "top",
+
+    "mode": "dock",
 
     // If height property would be not present, it'd be calculated dynamically
     // "height": 20,
@@ -26,13 +29,14 @@
         "sway/window"
     ],
     "modules-right": [
-        "network#wlp2s0",
+        "custom/vpn",
+        "network#wlp0s20f3",
         //"idle_inhibitor",
         // "memory",
         // "cpu",
         // "temperature",
-        // "custom/keyboard-layout",
-        // "backlight",
+        "custom/keyboard-layout",
+        "backlight",
         "battery",
         "pulseaudio",
         "tray",
@@ -44,6 +48,15 @@
     // -------------------------------------------------------------------------
     // Modules
     // -------------------------------------------------------------------------
+
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn_status.py",
+      "interval": 2,                 // опрос каждые 2 с
+      "return-type": "json",
+      "on-click": "~/.config/waybar/scripts/toggle_vpn.sh",
+      "signal": 10,                  // номер сигнала для ручного обновления
+      "format": "{}"                 // показываем то, что пришло из скрипта
+    },
 
     "backlight": {
         "format": " {percent}%",
@@ -126,10 +139,10 @@
         }
     },
 
-    "network#wlp2s0": {
+    "network#wlp0s20f3": {
         "interval": 3,
-        "interface": "wlp2s0",
-        "format-wifi": " {essid}", // Icon: wifi
+        "interface": "wlp0s20f3",
+        "format-wifi": " {essid}", // Icon: wifi
         "format-disconnected": "⚠  Disconnected",
         "tooltip-format": "{ifname}: {ipaddr} (signal: {signalStrength}%)"
     },
@@ -137,7 +150,7 @@
     "pulseaudio": {
         "scroll-step": 2,
         "format": "{icon} {volume}%",
-        "format-muted": " Muted", // Icon: volume-mute
+        "format-muted": " Muted", // Icon: volume-mute
         "format-icons": {
             "headphones": "", // Icon: headphones
             "handsfree": "", // Icon: headset
@@ -145,7 +158,7 @@
             "phone": "", // Icon: phone
             "portable": "", // Icon: phone
             "car": "", // Icon: car
-            "default": ["", ""] // Icons: volume-down, volume-up
+            "default": ["", "" ] // Icons: volume-down, volume-up
         },
         "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
         "on-click-right": "alacritty --title='Sound Mixer' --command='pulsemixer'",
